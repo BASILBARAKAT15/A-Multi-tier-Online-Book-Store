@@ -19,6 +19,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Order microservice (back-end tier, default port 4569).
@@ -38,8 +39,82 @@ public class OrderService {
 
     // Where the catalog service lives. Defaults to the docker compose name,
     // but can point to any machine, e.g. CATALOG_URL=http://10.0.0.5:4567
-    private static final String CATALOG_URL =
-            System.getenv().getOrDefault("CATALOG_URL", "http://catalog:4567");
+    // Lab 2: CATALOG_URL may list several catalog replicas, comma-separated.
+    // Purchases are spread over them round-robin; if one is down the next
+    // one is tried.
+    private static final List<String> CATALOG_URLS = splitUrls(
+            System.getenv().getOrDefault("CATALOG_URL", "http://catalog:4567"));
+
+    private static final AtomicInteger nextCatalog = new AtomicInteger();
+
+    // The other order replica(s): every new order is pushed to them so all
+    // replicas keep the same order history.
+    private static final List<String> PEER_URLS = splitUrls(
+            System.getenv().getOrDefault("PEER_URLS", ""));
+
+    private static List<String> splitUrls(String csv) {
+        List<String> urls = new ArrayList<>();
+        for (String part : csv.split(",")) {
+            if (!part.isBlank()) {
+                urls.add(part.trim());
+            }
+        }
+        return urls;
+    }
+
+    /** Send the purchase to a catalog replica (round-robin, with fail-over). */
+    private static HttpResponse<String> purchaseAtCatalog(String id)
+            throws Exception {
+
+        int start = Math.floorMod(nextCatalog.getAndIncrement(),
+                CATALOG_URLS.size());
+        Exception last = null;
+
+        for (int i = 0; i < CATALOG_URLS.size(); i++) {
+            String base = CATALOG_URLS.get((start + i) % CATALOG_URLS.size());
+
+            try {
+                HttpRequest request = HttpRequest.newBuilder()
+                        .uri(URI.create(base + "/catalog/books/" + id
+                                + "/purchase"))
+                        .POST(HttpRequest.BodyPublishers.noBody())
+                        .build();
+
+                return client.send(request,
+                        HttpResponse.BodyHandlers.ofString());
+            } catch (java.io.IOException e) {
+                last = e;
+                System.err.println("[order] catalog " + base
+                        + " unreachable: " + e.getMessage());
+            }
+        }
+
+        throw last;
+    }
+
+    /** Push a new order to the other order replica(s). */
+    private static void replicateOrder(JsonObject order) {
+        for (String peer : PEER_URLS) {
+            try {
+                HttpRequest request = HttpRequest.newBuilder()
+                        .uri(URI.create(peer + "/internal/order"))
+                        .header("Content-Type", "application/json")
+                        .PUT(HttpRequest.BodyPublishers.ofString(
+                                gson.toJson(order)))
+                        .build();
+
+                HttpResponse<String> reply = client.send(
+                        request, HttpResponse.BodyHandlers.ofString());
+
+                System.out.println("[replicate] order "
+                        + order.get("orderId").getAsString() + " -> " + peer
+                        + ": " + reply.statusCode());
+            } catch (Exception e) {
+                System.err.println("[replicate] could not reach " + peer
+                        + ": " + e.getMessage());
+            }
+        }
+    }
 
     private static final int PORT = Integer.parseInt(
             System.getenv().getOrDefault("PORT", "4569"));
@@ -128,20 +203,7 @@ public class OrderService {
                 return "{\"error\":\"Invalid book ID\"}";
             }
 
-            HttpRequest purchaseRequest =
-                    HttpRequest.newBuilder()
-                            .uri(URI.create(
-                                    CATALOG_URL
-                                            + "/catalog/books/"
-                                            + id
-                                            + "/purchase"))
-                            .POST(HttpRequest.BodyPublishers.noBody())
-                            .build();
-
-            HttpResponse<String> purchaseResponse =
-                    client.send(
-                            purchaseRequest,
-                            HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> purchaseResponse = purchaseAtCatalog(id);
 
             res.type("application/json");
 
@@ -161,6 +223,9 @@ public class OrderService {
                     ? book.get("itemNumber").getAsInt()
                     : book.get("ID").getAsInt();
 
+            // Unique id so replicas can recognise the same order.
+            order.addProperty("orderId",
+                    java.util.UUID.randomUUID().toString());
             order.addProperty("itemNumber", itemNumber);
             order.addProperty(
                     "title", book.get("title").getAsString());
@@ -187,8 +252,53 @@ public class OrderService {
             System.out.println(
                     "bought book " + order.get("title").getAsString());
 
+            // Keep the other order replica in sync.
+            replicateOrder(order);
+
             res.status(201);
             return gson.toJson(order);
+        });
+
+        // Internal replication protocol: a peer replica pushes an order it
+        // just recorded. Orders already known (same orderId) are ignored.
+        put("/internal/order", (req, res) -> {
+            res.type("application/json");
+
+            JsonObject incoming;
+
+            try {
+                incoming = gson.fromJson(req.body(), JsonObject.class);
+            } catch (Exception e) {
+                incoming = null;
+            }
+
+            if (incoming == null || !incoming.has("orderId")) {
+                res.status(400);
+                return "{\"error\":\"Invalid order\"}";
+            }
+
+            synchronized (orders) {
+                for (JsonObject known : orders) {
+                    if (known.has("orderId") && known.get("orderId")
+                            .equals(incoming.get("orderId"))) {
+                        return "{\"status\":\"duplicate\"}";
+                    }
+                }
+
+                orders.add(incoming);
+
+                try {
+                    saveOrders();
+                } catch (IOException e) {
+                    orders.remove(orders.size() - 1);
+                    res.status(500);
+                    return "{\"error\":\"Could not save order\"}";
+                }
+            }
+
+            System.out.println("[replicate] stored order "
+                    + incoming.get("orderId").getAsString());
+            return "{\"status\":\"ok\"}";
         });
 
         // Return all orders, including those loaded from disk.
