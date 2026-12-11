@@ -1,0 +1,160 @@
+# Lab 2 Part II: output of the dockerized system (docker compose up --build)
+
+$ docker compose ps
+NAME                                        IMAGE       STATUS          PORTS
+a-multi-tier-online-book-store-catalog1-1   bazar-app   Up 10 seconds   0.0.0.0:4567->4567/tcp, [::]:4567->4567/tcp
+a-multi-tier-online-book-store-catalog2-1   bazar-app   Up 10 seconds   0.0.0.0:4570->4567/tcp, [::]:4570->4567/tcp
+a-multi-tier-online-book-store-frontend-1   bazar-app   Up 9 seconds    0.0.0.0:4568->4568/tcp, [::]:4568->4568/tcp
+a-multi-tier-online-book-store-order1-1     bazar-app   Up 9 seconds    0.0.0.0:4569->4569/tcp, [::]:4569->4569/tcp
+a-multi-tier-online-book-store-order2-1     bazar-app   Up 9 seconds    0.0.0.0:4571->4569/tcp, [::]:4571->4569/tcp
+
+## load balancing + cache (first lookup MISS, then HIT)
+$ curl http://localhost:4568/info/5
+HTTP/1.1 200 OK
+X-Served-By: http://catalog1:4567
+X-Cache: MISS
+{"title":"How to finish Project 3 on time","quantity":10,"price":18.0,"id":5,"topic":"distributed systems","stock":10}
+
+$ curl http://localhost:4568/info/5
+HTTP/1.1 200 OK
+X-Cache: HIT
+X-Served-By: cache
+{"title":"How to finish Project 3 on time","quantity":10,"price":18.0,"id":5,"topic":"distributed systems","stock":10}
+
+$ curl http://localhost:4568/info/5
+HTTP/1.1 200 OK
+X-Cache: HIT
+X-Served-By: cache
+{"title":"How to finish Project 3 on time","quantity":10,"price":18.0,"id":5,"topic":"distributed systems","stock":10}
+
+## buy -> invalidate -> MISS with new stock
+$ curl -X POST http://localhost:4568/purchase/5
+HTTP/1.1 201 Created
+X-Served-By: http://order1:4569
+X-Cache: -
+{"orderId":"31b73e74-9738-4b81-8267-518cd49e9e44","itemNumber":5,"title":"How to finish Project 3 on time","price":18.0,"status":"SUCCESS"}
+
+$ curl http://localhost:4568/info/5
+HTTP/1.1 200 OK
+X-Served-By: http://catalog2:4567
+X-Cache: MISS
+{"title":"How to finish Project 3 on time","quantity":9,"price":18.0,"id":5,"topic":"distributed systems","stock":9}
+
+## price update, then update sent to the backup replica (4570)
+$ curl -X PUT -H Content-Type: application/json -d {"price":19.5} http://localhost:4568/catalog/books/5/price
+HTTP/1.1 200 OK
+X-Served-By: http://catalog1:4567
+X-Cache: -
+{"ID":5,"title":"How to finish Project 3 on time","topic":"distributed systems","price":19.5,"stock":9}
+
+$ curl http://localhost:4568/info/5
+HTTP/1.1 200 OK
+X-Served-By: http://catalog2:4567
+X-Cache: MISS
+{"title":"How to finish Project 3 on time","quantity":9,"price":19.5,"id":5,"topic":"distributed systems","stock":9}
+
+$ curl -X PUT -H Content-Type: application/json -d {"delta":5} http://localhost:4570/catalog/books/6/stock
+HTTP/1.1 200 OK
+{"ID":6,"title":"Why theory classes are so hard.","topic":"undergraduate school","price":22.0,"stock":11}
+
+$ curl http://localhost:4568/info/6
+HTTP/1.1 200 OK
+X-Served-By: http://catalog1:4567
+X-Cache: MISS
+{"title":"Why theory classes are so hard.","quantity":11,"price":22.0,"id":6,"topic":"undergraduate school","stock":11}
+
+## replicas agree
+$ curl http://localhost:4567/info/5
+HTTP/1.1 200 OK
+{"title":"How to finish Project 3 on time","quantity":9,"price":19.5,"id":5,"topic":"distributed systems","stock":9}
+
+$ curl http://localhost:4570/info/5
+HTTP/1.1 200 OK
+{"title":"How to finish Project 3 on time","quantity":9,"price":19.5,"id":5,"topic":"distributed systems","stock":9}
+
+$ curl http://localhost:4569/orders
+HTTP/1.1 200 OK
+[{"orderId":"31b73e74-9738-4b81-8267-518cd49e9e44","itemNumber":5,"title":"How to finish Project 3 on time","price":18.0,"status":"SUCCESS"}]
+
+$ curl http://localhost:4571/orders
+HTTP/1.1 200 OK
+[{"orderId":"31b73e74-9738-4b81-8267-518cd49e9e44","itemNumber":5,"title":"How to finish Project 3 on time","price":18.0,"status":"SUCCESS"}]
+
+$ curl http://localhost:4568/admin/cache
+HTTP/1.1 200 OK
+{"enabled":true,"stats":{"size":2,"capacity":100,"hits":2,"misses":4,"invalidations":6}}
+
+## docker logs catalog1
+Books loaded from /app/data/catalog1/books.json
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+Catalog Service is running on port 4567 (PRIMARY)
+[info]   #5 | How to finish Project 3 on time                    | distributed systems   | $ 18.00 | stock: 10
+[invalidate] book 5 -> front-end 200
+[purchase] sold one copy of book 5, stock left: 9
+[replicate] book 5 -> http://catalog2:4567: 200
+[invalidate] book 5 -> front-end 200
+[update] price of book 5: 18.0 -> 19.5
+[replicate] book 5 -> http://catalog2:4567: 200
+[invalidate] book 6 -> front-end 200
+[update] stock of book 6: 6 -> 11
+[replicate] book 6 -> http://catalog2:4567: 200
+[info]   #6 | Why theory classes are so hard.                    | undergraduate school  | $ 22.00 | stock: 11
+[info]   #5 | How to finish Project 3 on time                    | distributed systems   | $ 19.50 | stock: 9
+
+## docker logs catalog2
+Books loaded from /app/data/catalog2/books.json
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+Catalog Service is running on port 4567 (backup of http://catalog1:4567)
+[sync] copied 7 books from the primary
+[invalidate] book 5 -> front-end 200
+[replicate] stored book 5 from primary, stock: 9, price: 18.0
+[info]   #5 | How to finish Project 3 on time                    | distributed systems   | $ 18.00 | stock: 9
+[invalidate] book 5 -> front-end 200
+[replicate] stored book 5 from primary, stock: 9, price: 19.5
+[info]   #5 | How to finish Project 3 on time                    | distributed systems   | $ 19.50 | stock: 9
+[invalidate] book 6 -> front-end 200
+[replicate] stored book 6 from primary, stock: 11, price: 22.0
+[forward] PUT /catalog/books/6/stock -> primary: 200
+[info]   #5 | How to finish Project 3 on time                    | distributed systems   | $ 19.50 | stock: 9
+
+## docker logs order1
+Loaded 0 saved orders
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+Order Service is running on port 4569
+bought book How to finish Project 3 on time
+[replicate] order 31b73e74-9738-4b81-8267-518cd49e9e44 -> http://order2:4569: 200
+
+## docker logs order2
+Loaded 0 saved orders
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+Order Service is running on port 4569
+[replicate] stored order 31b73e74-9738-4b81-8267-518cd49e9e44
+
+## docker logs frontend
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+Frontend Service is running on port 4568 | catalog replicas: [http://catalog1:4567, http://catalog2:4567] | order replicas: [http://order1:4569, http://order2:4569] | cache: on
+[frontend] GET /info/5 -> http://catalog1:4567 200 {"title":"How to finish Project 3 on time","quantity":10,"price":18.0,"id":5,"topic":"distributed systems","stock":10}
+[frontend] GET /info/5 -> 200 (cache HIT) {"title":"How to finish Project 3 on time","quantity":10,"price":18.0,"id":5,"topic":"distributed systems","stock":10}
+[frontend] GET /info/5 -> 200 (cache HIT) {"title":"How to finish Project 3 on time","quantity":10,"price":18.0,"id":5,"topic":"distributed systems","stock":10}
+[cache] invalidate book 5 (entry removed)
+[cache] invalidate book 5 (was not cached)
+[frontend] POST /purchase/5 -> http://order1:4569 201 {"orderId":"31b73e74-9738-4b81-8267-518cd49e9e44","itemNumber":5,"title":"How to finish Project 3 on time","price":18.0,"status":"SUCCESS"}
+[frontend] GET /info/5 -> http://catalog2:4567 200 {"title":"How to finish Project 3 on time","quantity":9,"price":18.0,"id":5,"topic":"distributed systems","stock":9}
+[cache] invalidate book 5 (entry removed)
+[cache] invalidate book 5 (was not cached)
+[frontend] PUT /catalog/books/5/price -> http://catalog1:4567 200 {"ID":5,"title":"How to finish Project 3 on time","topic":"distributed systems","price":19.5,"stock":9}
+[frontend] GET /info/5 -> http://catalog2:4567 200 {"title":"How to finish Project 3 on time","quantity":9,"price":19.5,"id":5,"topic":"distributed systems","stock":9}
+[cache] invalidate book 6 (was not cached)
+[cache] invalidate book 6 (was not cached)
+[frontend] GET /info/6 -> http://catalog1:4567 200 {"title":"Why theory classes are so hard.","quantity":11,"price":22.0,"id":6,"topic":"undergraduate school","stock":11}
+
