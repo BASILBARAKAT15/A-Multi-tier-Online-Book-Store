@@ -382,6 +382,19 @@ public class CatalogService {
                     "Cooking for the Impatient Undergrad",
                     "undergraduate school", 15, 7));
 
+            // Lab 2: three new books from the spring-break sale.
+            books.add(new Book(5,
+                    "How to finish Project 3 on time",
+                    "distributed systems", 18, 10));
+
+            books.add(new Book(6,
+                    "Why theory classes are so hard.",
+                    "undergraduate school", 22, 6));
+
+            books.add(new Book(7,
+                    "Spring in the Pioneer Valley",
+                    "undergraduate school", 12, 9));
+
             saveBooks();
 
         } catch (Exception e) {
