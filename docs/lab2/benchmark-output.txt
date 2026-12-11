@@ -1,0 +1,9 @@
+--- consistency tests ---
+PASS buy: cached stock goes 99912 -> 99911 (no stale value)
+PASS price update through the front-end is seen on the next read
+PASS stock update sent to the BACKUP catalog replica is forwarded to the primary and seen by the next read
+PASS catalog replicas hold identical data after all the writes
+query  no cache 5.15 ms | cache 1.07 ms
+buy    no cache 27.70 ms | cache 24.85 ms
+hit 1.19 ms | miss after invalidation 2.80 ms
+ALL CONSISTENCY TESTS PASSED

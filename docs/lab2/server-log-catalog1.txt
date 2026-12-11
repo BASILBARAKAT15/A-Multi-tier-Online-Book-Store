@@ -1,0 +1,61 @@
+# first 60 log lines of catalog1 during the Lab 2 demo run (the benchmark that follows produces thousands more)
+Books loaded from local-data\catalog1\books.json
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+Catalog Service is running on port 4567 (PRIMARY)
+[search] topic "undergraduate school" -> 4 result(s)
+         #3 | Xen and the Art of Surviving Undergraduate School  | undergraduate school  | $ 30.00 | stock: 5
+         #4 | Cooking for the Impatient Undergrad                | undergraduate school  | $ 15.00 | stock: 7
+         #6 | Why theory classes are so hard.                    | undergraduate school  | $ 22.00 | stock: 6
+         #7 | Spring in the Pioneer Valley                       | undergraduate school  | $ 12.00 | stock: 9
+[info]   #5 | How to finish Project 3 on time                    | distributed systems   | $ 18.00 | stock: 10
+[invalidate] book 5 -> front-end 200
+[purchase] sold one copy of book 5, stock left: 9
+[replicate] book 5 -> http://localhost:4570: 200
+[invalidate] book 5 -> front-end 200
+[update] price of book 5: 18.0 -> 19.5
+[replicate] book 5 -> http://localhost:4570: 200
+[info]   #6 | Why theory classes are so hard.                    | undergraduate school  | $ 22.00 | stock: 6
+[invalidate] book 6 -> front-end 200
+[update] stock of book 6: 6 -> 11
+[replicate] book 6 -> http://localhost:4570: 200
+[info]   #5 | How to finish Project 3 on time                    | distributed systems   | $ 19.50 | stock: 9
+[invalidate] book 1 -> front-end 200
+[update] stock of book 1: 10 -> 100000
+[replicate] book 1 -> http://localhost:4570: 200
+[invalidate] book 2 -> front-end 200
+[update] stock of book 2: 8 -> 100000
+[replicate] book 2 -> http://localhost:4570: 200
+[invalidate] book 3 -> front-end 200
+[update] stock of book 3: 5 -> 100000
+[replicate] book 3 -> http://localhost:4570: 200
+[invalidate] book 4 -> front-end 200
+[update] stock of book 4: 7 -> 100000
+[replicate] book 4 -> http://localhost:4570: 200
+[invalidate] book 5 -> front-end 200
+[update] stock of book 5: 9 -> 100000
+[replicate] book 5 -> http://localhost:4570: 200
+[invalidate] book 6 -> front-end 200
+[update] stock of book 6: 11 -> 100000
+[replicate] book 6 -> http://localhost:4570: 200
+[invalidate] book 7 -> front-end 200
+[update] stock of book 7: 9 -> 100000
+[replicate] book 7 -> http://localhost:4570: 200
+[info]   #2 | RPCs for Noobs                                     | distributed systems   | $ 25.00 | stock: 100000
+[info]   #4 | Cooking for the Impatient Undergrad                | undergraduate school  | $ 15.00 | stock: 100000
+[info]   #6 | Why theory classes are so hard.                    | undergraduate school  | $ 22.00 | stock: 100000
+[invalidate] book 1 -> front-end 200
+[purchase] sold one copy of book 1, stock left: 99999
+[replicate] book 1 -> http://localhost:4570: 200
+[invalidate] book 2 -> front-end 200
+[purchase] sold one copy of book 2, stock left: 99999
+[replicate] book 2 -> http://localhost:4570: 200
+[invalidate] book 3 -> front-end 200
+[purchase] sold one copy of book 3, stock left: 99999
+[replicate] book 3 -> http://localhost:4570: 200
+[invalidate] book 4 -> front-end 200
+[purchase] sold one copy of book 4, stock left: 99999
+[replicate] book 4 -> http://localhost:4570: 200
+[invalidate] book 5 -> front-end 200
+[purchase] sold one copy of book 5, stock left: 99999
