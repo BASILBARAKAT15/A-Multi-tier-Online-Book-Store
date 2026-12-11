@@ -94,3 +94,14 @@ bash tests/smoke-test.sh
 It exercises every endpoint, the error cases, and 20 parallel purchases of a
 book with 5 copies (exactly 5 must succeed). It changes stock and orders, so
 run `git checkout data` afterwards.
+
+
+## Lab 2: replication, caching and consistency
+
+The system now runs as a front-end (load balancer + LRU cache), two catalog replicas and two order replicas:
+
+```
+docker compose up --build        # or: bash tests/run-local.sh start
+```
+
+See [docs/lab2/design.md](docs/lab2/design.md) for the design, [docs/lab2/performance.md](docs/lab2/performance.md) for the measurements, and `docs/lab2/lab2-client-output.txt` for sample output.
