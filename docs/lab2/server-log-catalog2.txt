@@ -1,0 +1,61 @@
+# first 60 log lines of catalog2 during the Lab 2 demo run (the benchmark that follows produces thousands more)
+Books loaded from local-data\catalog2\books.json
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+Catalog Service is running on port 4570 (backup of http://localhost:4567)
+[sync] copied 7 books from the primary
+[search] topic "distributed systems" -> 3 result(s)
+         #1 | How to get a good grade in DOS in 40 minutes a day | distributed systems   | $ 20.00 | stock: 10
+         #2 | RPCs for Noobs                                     | distributed systems   | $ 25.00 | stock: 8
+         #5 | How to finish Project 3 on time                    | distributed systems   | $ 18.00 | stock: 10
+[search] topic "distributed systems" -> 3 result(s)
+         #1 | How to get a good grade in DOS in 40 minutes a day | distributed systems   | $ 20.00 | stock: 10
+         #2 | RPCs for Noobs                                     | distributed systems   | $ 25.00 | stock: 8
+         #5 | How to finish Project 3 on time                    | distributed systems   | $ 18.00 | stock: 10
+[invalidate] book 5 -> front-end 200
+[replicate] stored book 5 from primary, stock: 9, price: 18.0
+[info]   #5 | How to finish Project 3 on time                    | distributed systems   | $ 18.00 | stock: 9
+[invalidate] book 5 -> front-end 200
+[replicate] stored book 5 from primary, stock: 9, price: 19.5
+[info]   #5 | How to finish Project 3 on time                    | distributed systems   | $ 19.50 | stock: 9
+[invalidate] book 6 -> front-end 200
+[replicate] stored book 6 from primary, stock: 11, price: 22.0
+[forward] PUT /catalog/books/6/stock -> primary: 200
+[info]   #6 | Why theory classes are so hard.                    | undergraduate school  | $ 22.00 | stock: 11
+[info]   #5 | How to finish Project 3 on time                    | distributed systems   | $ 19.50 | stock: 9
+[invalidate] book 1 -> front-end 200
+[replicate] stored book 1 from primary, stock: 100000, price: 20.0
+[invalidate] book 2 -> front-end 200
+[replicate] stored book 2 from primary, stock: 100000, price: 25.0
+[forward] PUT /catalog/books/2/stock -> primary: 200
+[invalidate] book 3 -> front-end 200
+[replicate] stored book 3 from primary, stock: 100000, price: 30.0
+[invalidate] book 4 -> front-end 200
+[replicate] stored book 4 from primary, stock: 100000, price: 15.0
+[forward] PUT /catalog/books/4/stock -> primary: 200
+[invalidate] book 5 -> front-end 200
+[replicate] stored book 5 from primary, stock: 100000, price: 19.5
+[invalidate] book 6 -> front-end 200
+[replicate] stored book 6 from primary, stock: 100000, price: 22.0
+[forward] PUT /catalog/books/6/stock -> primary: 200
+[invalidate] book 7 -> front-end 200
+[replicate] stored book 7 from primary, stock: 100000, price: 12.0
+[info]   #1 | How to get a good grade in DOS in 40 minutes a day | distributed systems   | $ 20.00 | stock: 100000
+[info]   #3 | Xen and the Art of Surviving Undergraduate School  | undergraduate school  | $ 30.00 | stock: 100000
+[info]   #5 | How to finish Project 3 on time                    | distributed systems   | $ 19.50 | stock: 100000
+[info]   #7 | Spring in the Pioneer Valley                       | undergraduate school  | $ 12.00 | stock: 100000
+[invalidate] book 1 -> front-end 200
+[replicate] stored book 1 from primary, stock: 99999, price: 20.0
+[invalidate] book 2 -> front-end 200
+[replicate] stored book 2 from primary, stock: 99999, price: 25.0
+[forward] POST /catalog/books/2/purchase -> primary: 200
+[invalidate] book 3 -> front-end 200
+[replicate] stored book 3 from primary, stock: 99999, price: 30.0
+[forward] POST /catalog/books/3/purchase -> primary: 200
+[invalidate] book 4 -> front-end 200
+[replicate] stored book 4 from primary, stock: 99999, price: 15.0
+[invalidate] book 5 -> front-end 200
+[replicate] stored book 5 from primary, stock: 99999, price: 19.5
+[invalidate] book 6 -> front-end 200
+[replicate] stored book 6 from primary, stock: 99999, price: 22.0

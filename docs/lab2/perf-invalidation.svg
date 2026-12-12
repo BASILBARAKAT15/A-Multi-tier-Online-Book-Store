@@ -1,0 +1,12 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='560' height='340' font-family='sans-serif' font-size='13'>
+<rect width='100%' height='100%' fill='white'/>
+<text x='60' y='28' font-size='16' font-weight='bold'>Cache hit vs miss after invalidation (ms)</text>
+<rect x='140.0' y='182.3' width='160.0' height='97.7' fill='#c0504d'/>
+<text x='220.0' y='177.3' text-anchor='middle'>1.19</text>
+<rect x='300.0' y='50.0' width='160.0' height='230.0' fill='#4f81bd'/>
+<text x='380.0' y='45.0' text-anchor='middle'>2.80</text>
+<text x='300.0' y='300' text-anchor='middle'>query</text>
+<line x1='60' y1='280' x2='550' y2='280' stroke='black'/>
+<rect x='60' y='318' width='12' height='12' fill='#c0504d'/><text x='78' y='329'>cache hit</text>
+<rect x='260' y='318' width='12' height='12' fill='#4f81bd'/><text x='278' y='329'>miss after invalidation</text>
+</svg>

@@ -1,0 +1,61 @@
+# first 60 log lines of order2 during the Lab 2 demo run (the benchmark that follows produces thousands more)
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+Order Service is running on port 4571
+[replicate] stored order ec5faf54-91ae-4ae2-8ead-e4d899a5d2d2
+bought book How to get a good grade in DOS in 40 minutes a day
+[replicate] order d1a60610-9b53-4763-8b68-f6ff64d8a05a -> http://localhost:4569: 200
+[replicate] stored order cf071bb5-713b-4200-acc8-952f119e7f01
+bought book Xen and the Art of Surviving Undergraduate School
+[replicate] order c546ce7f-894a-41e4-bbd5-10f39b079e0e -> http://localhost:4569: 200
+[replicate] stored order f518bf5b-4d74-4373-bbb7-1cda215025ab
+bought book How to finish Project 3 on time
+[replicate] order 107a5b18-9448-40fe-82b9-74f6b343d07d -> http://localhost:4569: 200
+[replicate] stored order 99c44a1a-9c22-4de1-986e-da76748a19b4
+bought book Spring in the Pioneer Valley
+[replicate] order 1ac45168-69e6-4fe4-80de-fc98bc491c6e -> http://localhost:4569: 200
+[replicate] stored order bca4453d-f61b-44f1-bae6-267312b1a016
+bought book RPCs for Noobs
+[replicate] order cd9fd6d4-7028-4316-96fd-805e175adfab -> http://localhost:4569: 200
+[replicate] stored order 42b9f88f-c432-487b-aad8-096612771341
+bought book Cooking for the Impatient Undergrad
+[replicate] order 02e47326-5e99-469f-8ec1-01b930f190f6 -> http://localhost:4569: 200
+[replicate] stored order cfe7d635-f2fe-4db8-9246-453458a0ebc5
+bought book Why theory classes are so hard.
+[replicate] order eb12482b-fff1-47ce-85dd-65bac54b9e6e -> http://localhost:4569: 200
+[replicate] stored order 60c94baf-0788-418d-b117-93828a971522
+bought book How to get a good grade in DOS in 40 minutes a day
+[replicate] order 637f6db5-c04c-4846-b74f-c762540ade0a -> http://localhost:4569: 200
+[replicate] stored order 52a0fb49-09f0-4d72-9428-37022d5a3940
+bought book Xen and the Art of Surviving Undergraduate School
+[replicate] order 6dae4f79-47b1-4a61-a5ca-2bd45da4e92f -> http://localhost:4569: 200
+[replicate] stored order a90821ed-bcab-495f-82f7-912a3b57538c
+bought book How to finish Project 3 on time
+[replicate] order a5777b2f-4377-447d-a721-dd49bfa2b2be -> http://localhost:4569: 200
+[replicate] stored order a8242a87-ba94-43a6-b17f-df6866863ccd
+bought book Spring in the Pioneer Valley
+[replicate] order 18aa7ed2-6f20-47bd-a570-90e0538b9416 -> http://localhost:4569: 200
+[replicate] stored order 896b12a2-67be-4673-951f-e6a554810628
+bought book RPCs for Noobs
+[replicate] order ad68cd25-05f1-4d07-85cd-4ec1ce1156c7 -> http://localhost:4569: 200
+[replicate] stored order ab1d1454-ebe7-48a1-8d92-519f5d418dbb
+bought book Cooking for the Impatient Undergrad
+[replicate] order 0bcf472b-2aad-4a1f-bba2-0ec089f6fde2 -> http://localhost:4569: 200
+[replicate] stored order 84adce29-c43c-4f62-8691-d42260625c48
+bought book Why theory classes are so hard.
+[replicate] order 623b25ab-0cd7-424c-b47a-5e5576e33da2 -> http://localhost:4569: 200
+[replicate] stored order 13b8934e-d1a8-4207-b131-7a582577855e
+bought book How to get a good grade in DOS in 40 minutes a day
+[replicate] order 1cdaf9a1-b936-4d2d-bf8b-52b3555d2ead -> http://localhost:4569: 200
+[replicate] stored order 292e5710-ce1a-4099-ba22-0c2594d39367
+bought book Xen and the Art of Surviving Undergraduate School
+[replicate] order edc63052-ae1b-45d4-85c6-13b2e3743d2e -> http://localhost:4569: 200
+[replicate] stored order 527f7ed4-2738-4893-84e0-95fb7959d847
+bought book How to finish Project 3 on time
+[replicate] order c6fae5a3-9144-4715-a9e0-175ee453dca2 -> http://localhost:4569: 200
+[replicate] stored order 6ca7690d-95b0-410b-a5ac-c5c68d0dbc4a
+bought book Spring in the Pioneer Valley
+[replicate] order b1a79915-7692-4b5d-a08c-1f86193e4edb -> http://localhost:4569: 200
+[replicate] stored order 8302d9b3-f4f1-4939-a4fb-2d49b6722ab7
+bought book RPCs for Noobs

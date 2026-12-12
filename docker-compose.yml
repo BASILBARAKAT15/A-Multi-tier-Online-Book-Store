@@ -1,39 +1,94 @@
+# Bazar.com, Lab 2: front-end (not replicated) + 2 catalog replicas
+# + 2 order replicas. Each replica has its OWN data directory (its own
+# database files); the replicas keep each other in sync over REST.
+#
+#   docker compose up --build
+#
+# Host ports: front-end 4568 | catalog 4567 (primary) / 4570 (backup)
+#             order 4569 / 4571
+
+x-app: &app
+  build: .
+  image: bazar-app
+  restart: unless-stopped
+
 services:
-  catalog:
-    build: .
-    image: bazar-app
+  # ---- catalog replicas: catalog1 is the primary (handles all writes) ----
+  catalog1:
+    <<: *app
     environment:
       SERVICE_CLASS: CatalogService
+      PORT: "4567"
+      DATA_DIR: /app/data/catalog1
+      PEER_URLS: http://catalog2:4567          # backups to push writes to
+      FRONTEND_URL: http://frontend:4568       # cache to invalidate
     ports:
       - "4567:4567"
     volumes:
       - ./data:/app/data
-    restart: unless-stopped
 
-  order:
-    build: .
-    image: bazar-app
+  catalog2:
+    <<: *app
+    environment:
+      SERVICE_CLASS: CatalogService
+      PORT: "4567"
+      DATA_DIR: /app/data/catalog2
+      PRIMARY_URL: http://catalog1:4567        # backup: forwards writes here
+      FRONTEND_URL: http://frontend:4568
+    ports:
+      - "4570:4567"
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - catalog1
+
+  # ---- order replicas: both accept purchases and copy orders to each other ----
+  order1:
+    <<: *app
     environment:
       SERVICE_CLASS: OrderService
-      CATALOG_URL: http://catalog:4567
+      PORT: "4569"
+      DATA_DIR: /app/data/order1
+      CATALOG_URL: http://catalog1:4567,http://catalog2:4567
+      PEER_URLS: http://order2:4569
     ports:
       - "4569:4569"
     volumes:
       - ./data:/app/data
     depends_on:
-      - catalog
-    restart: unless-stopped
+      - catalog1
+      - catalog2
 
+  order2:
+    <<: *app
+    environment:
+      SERVICE_CLASS: OrderService
+      PORT: "4569"
+      DATA_DIR: /app/data/order2
+      CATALOG_URL: http://catalog1:4567,http://catalog2:4567
+      PEER_URLS: http://order1:4569
+    ports:
+      - "4571:4569"
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - catalog1
+      - catalog2
+
+  # ---- front-end: load balancer + in-memory LRU cache ----
   frontend:
-    build: .
-    image: bazar-app
+    <<: *app
     environment:
       SERVICE_CLASS: FrontendService
-      CATALOG_URL: http://catalog:4567
-      ORDER_URL: http://order:4569
+      PORT: "4568"
+      CATALOG_URL: http://catalog1:4567,http://catalog2:4567
+      ORDER_URL: http://order1:4569,http://order2:4569
+      CACHE_SIZE: "100"
+      CACHE_ENABLED: "true"
     ports:
       - "4568:4568"
     depends_on:
-      - catalog
-      - order
-    restart: unless-stopped
+      - catalog1
+      - catalog2
+      - order1
+      - order2
